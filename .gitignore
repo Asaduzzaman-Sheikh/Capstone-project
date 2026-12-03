@@ -87,3 +87,15 @@ target/
 
 # Mypy cache
 .mypy_cache/
+notebooks/
+cred.txt
+s3_local/
+outputs/
+
+
+# Environments
+.env
+.venv
+env/
+venv/
+/models
