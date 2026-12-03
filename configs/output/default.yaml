@@ -1,0 +1,32 @@
+# Where processed data goes. 
+
+raw_artifact:
+  raw_data_dir: "data/raw"
+  raw_data_file: "data.csv"
+  interim_data_dir: "data/interim"
+  train_data_file: "train.csv"
+  test_data_file: "test.csv"
+
+processed_artifact:
+  processed_data_dir: "data/processed"
+  train_processed_file: "train_processed.csv"
+  test_processed_file: "test_processed.csv"
+
+features_artifact:
+  features_dir: "data/features"
+  train_features_file: "train_features.npz"
+  test_features_file: "test_features.npz"
+  train_labels_file: "train_labels.csv"
+  test_labels_file: "test_labels.csv"
+  models_dir: "models"
+  vectorizer_file: "tfidf_vectorizer.pkl"
+
+model_artifact:
+  model_dir: "models"
+  candidate_model_file: "candidate_model.pkl"
+  best_model_file: "best_model.pkl"
+
+evaluation_artifact:
+  evaluation_dir: "reports"
+  evaluation_file: "evaluation_report.txt"
+  evaluation_report_file: "evaluation_report.json"

@@ -1,0 +1,17 @@
+model:
+  type: "xgboost"
+  random_state: 42
+  cv_folds: 3
+  scoring: "f1"
+  experiment_name: "capstone_project_experiment"
+  validation_size: 0.2
+
+  param_grid:
+    n_estimators: [100, 200]
+    max_depth: [3, 5, 7]
+    learning_rate: [0.01, 0.1, 0.2]
+
+evaluation:
+  min_f1_threshold: 0.75
+  min_accuracy_threshold: 0.70
+  

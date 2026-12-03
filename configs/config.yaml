@@ -1,0 +1,9 @@
+defaults:
+  - data: local
+  - output: default
+  - features: default
+  - model: default
+  - _self_          
+hydra:
+  job:
+    chdir: false

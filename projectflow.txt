@@ -1,6 +1,32 @@
----------------------------------------------------------------------------------------------------------------------
+----------------------------------------------- Build Project Structure --------------------------------------------------
 1. Create an environment name "atlas" -> CMD: conda create -n atlas python=3.10
 2. Acitvate the environment -> CMD: conda activate atlas
 3. Check which environment you are using -> CMD: which python
 4. Use cookiecutter for project structur -> CMD: cookiecutter -c v1  ccds https://github.com/drivendataorg/cookiecutter-data-science
+5. Now push to the repo
+================================================ End ==================================================================
+
+----------------------------------------------- Set Up MLFlow on Dagshub ------------------------------------------------
+6. Go to the Dagshub
+7. Set up the repo -> Create -> New repo -> Connect a repo from GitHub repo -> Select the desired repo and Connect
+8. Copy experiment URI and code snippet: see cred.txt file
+9. Install dagshub and mlflow to the current environment using requirement.txt
+10. Add all the notebooks used for experiments and run them
+11. Now, initiate dvc -> CMD: dvc init
+12. Add remote repo [initally make a local folder as a remote repo] -> CMD: dvc remote add -d mylocal s3_local
+============================================== End ======================================================================
+
+---------------------------------------------- Work In Src ---------------------------------------------------------------
+13. Prepare the following file:
+        - logger
+        - exception handler
+        - make a configs directory out of src -> make data directory -> make default.yaml (data-specific settings)
+            - configs -> config.yaml (the master configuration)
+        - data_ingestion.py
+        - data_validation.py
+        - data_preprocessing.py
+        - feature_engineering.py
+        - model_building.py
+        - model_evaluation.py
+        - register_model.py
 
