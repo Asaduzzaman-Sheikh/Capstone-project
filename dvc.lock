@@ -1,0 +1,149 @@
+schema: '2.0'
+stages:
+  data_ingestion:
+    cmd: python -m src.data.ingestion
+    deps:
+    - path: configs/data/local.yaml
+      hash: md5
+      md5: b1730b7b1d68b5913f49946416fbd6b4
+      size: 781
+    - path: configs/output/default.yaml
+      hash: md5
+      md5: a2ebe168c59519d75a9cf78b68b9ff7e
+      size: 923
+    - path: src/data/ingestion.py
+      hash: md5
+      md5: 9580c9a1f131b3fe3f5e89c6889bca60
+      size: 4589
+    - path: src/utils/paths.py
+      hash: md5
+      md5: 872244af7435b0b82eb873c3c27f004d
+      size: 457
+    outs:
+    - path: data/interim
+      hash: md5
+      md5: 7e9994dcbaa6ab8fa3bcb28cf3f798c5.dir
+      size: 662075
+      nfiles: 2
+    - path: data/raw
+      hash: md5
+      md5: eac6df3d8ac61caa0ea0e9e8eb2462ef.dir
+      size: 662057
+      nfiles: 1
+  data_validation:
+    cmd: python -m src.data.validation
+    deps:
+    - path: configs/data/local.yaml
+      hash: md5
+      md5: b1730b7b1d68b5913f49946416fbd6b4
+      size: 781
+    - path: data/interim
+      hash: md5
+      md5: 7e9994dcbaa6ab8fa3bcb28cf3f798c5.dir
+      size: 662075
+      nfiles: 2
+    - path: src/data/validation.py
+      hash: md5
+      md5: 593d7cbbadbacc3781fdbe268f80e206
+      size: 4359
+    - path: src/utils/paths.py
+      hash: md5
+      md5: 872244af7435b0b82eb873c3c27f004d
+      size: 457
+  data_preprocessing:
+    cmd: python -m src.data.preprocessing
+    deps:
+    - path: configs/data/local.yaml
+      hash: md5
+      md5: b1730b7b1d68b5913f49946416fbd6b4
+      size: 781
+    - path: configs/output/default.yaml
+      hash: md5
+      md5: a2ebe168c59519d75a9cf78b68b9ff7e
+      size: 923
+    - path: data/interim
+      hash: md5
+      md5: 7e9994dcbaa6ab8fa3bcb28cf3f798c5.dir
+      size: 662075
+      nfiles: 2
+    - path: src/data/preprocessing.py
+      hash: md5
+      md5: c7ba6d98b3cea28991f42dca397fd670
+      size: 5152
+    - path: src/utils/paths.py
+      hash: md5
+      md5: 872244af7435b0b82eb873c3c27f004d
+      size: 457
+    outs:
+    - path: data/processed
+      hash: md5
+      md5: 45472c06307e16411eec7f564b7cb43b.dir
+      size: 407217
+      nfiles: 2
+  feature_engineering:
+    cmd: python -m src.features.engineering
+    deps:
+    - path: configs/features/default.yaml
+      hash: md5
+      md5: 4649b77f2ad1f32fb2ac371fe06a5121
+      size: 144
+    - path: configs/output/default.yaml
+      hash: md5
+      md5: a2ebe168c59519d75a9cf78b68b9ff7e
+      size: 923
+    - path: data/processed
+      hash: md5
+      md5: 45472c06307e16411eec7f564b7cb43b.dir
+      size: 407217
+      nfiles: 2
+    - path: src/features/engineering.py
+      hash: md5
+      md5: 36925eb0964d21bf91e5eddeb294adca
+      size: 6798
+    - path: src/utils/paths.py
+      hash: md5
+      md5: 872244af7435b0b82eb873c3c27f004d
+      size: 457
+    - path: src/utils/text_cleaner.py
+      hash: md5
+      md5: 6b95a7d919d3e6488a396571300d7648
+      size: 2029
+    outs:
+    - path: data/features
+      hash: md5
+      md5: 3874d7d6cc2973c01ea03f9e6240659e.dir
+      size: 304336
+      nfiles: 4
+    - path: models/tfidf_vectorizer.pkl
+      hash: md5
+      md5: 629afe051b5f7189904e94ca52ae0442
+      size: 201550
+  model_training:
+    cmd: python -m src.model.training
+    deps:
+    - path: configs/model/default.yaml
+      hash: md5
+      md5: 265a55b0b9c9eefdcdf2634b51c0ae34
+      size: 338
+    - path: configs/output/default.yaml
+      hash: md5
+      md5: a2ebe168c59519d75a9cf78b68b9ff7e
+      size: 923
+    - path: data/features
+      hash: md5
+      md5: 3874d7d6cc2973c01ea03f9e6240659e.dir
+      size: 304336
+      nfiles: 4
+    - path: src/model/training.py
+      hash: md5
+      md5: 8cb81141bc1fa2d52fd74f1d2331674c
+      size: 6920
+    - path: src/utils/paths.py
+      hash: md5
+      md5: 872244af7435b0b82eb873c3c27f004d
+      size: 457
+    outs:
+    - path: models/candidate_model.pkl
+      hash: md5
+      md5: 3b4fbd5d0c13b153e49978357e99b6ae
+      size: 103567
