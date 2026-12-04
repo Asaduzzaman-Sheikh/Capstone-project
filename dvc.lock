@@ -9,8 +9,8 @@ stages:
       size: 781
     - path: configs/output/default.yaml
       hash: md5
-      md5: a2ebe168c59519d75a9cf78b68b9ff7e
-      size: 923
+      md5: d0ef80bc340c0536c91c6ae1966dee96
+      size: 879
     - path: src/data/ingestion.py
       hash: md5
       md5: 9580c9a1f131b3fe3f5e89c6889bca60
@@ -59,8 +59,8 @@ stages:
       size: 781
     - path: configs/output/default.yaml
       hash: md5
-      md5: a2ebe168c59519d75a9cf78b68b9ff7e
-      size: 923
+      md5: d0ef80bc340c0536c91c6ae1966dee96
+      size: 879
     - path: data/interim
       hash: md5
       md5: 7e9994dcbaa6ab8fa3bcb28cf3f798c5.dir
@@ -89,8 +89,8 @@ stages:
       size: 144
     - path: configs/output/default.yaml
       hash: md5
-      md5: a2ebe168c59519d75a9cf78b68b9ff7e
-      size: 923
+      md5: d0ef80bc340c0536c91c6ae1966dee96
+      size: 879
     - path: data/processed
       hash: md5
       md5: 45472c06307e16411eec7f564b7cb43b.dir
@@ -116,19 +116,19 @@ stages:
       nfiles: 4
     - path: models/tfidf_vectorizer.pkl
       hash: md5
-      md5: 629afe051b5f7189904e94ca52ae0442
+      md5: ce0cd5421aece7ac523d9f5f9175765e
       size: 201550
   model_training:
     cmd: python -m src.model.training
     deps:
     - path: configs/model/default.yaml
       hash: md5
-      md5: 265a55b0b9c9eefdcdf2634b51c0ae34
-      size: 338
+      md5: 29bc706768317d13113459f29a1dd1c2
+      size: 400
     - path: configs/output/default.yaml
       hash: md5
-      md5: a2ebe168c59519d75a9cf78b68b9ff7e
-      size: 923
+      md5: d0ef80bc340c0536c91c6ae1966dee96
+      size: 879
     - path: data/features
       hash: md5
       md5: 3874d7d6cc2973c01ea03f9e6240659e.dir
@@ -147,3 +147,39 @@ stages:
       hash: md5
       md5: 3b4fbd5d0c13b153e49978357e99b6ae
       size: 103567
+  model_evaluation:
+    cmd: python -m src.model.evaluation
+    deps:
+    - path: configs/model/default.yaml
+      hash: md5
+      md5: 29bc706768317d13113459f29a1dd1c2
+      size: 400
+    - path: configs/output/default.yaml
+      hash: md5
+      md5: d0ef80bc340c0536c91c6ae1966dee96
+      size: 879
+    - path: data/features/test_features.npz
+      hash: md5
+      md5: dc23339252a6ce8aa9cd959477d9435b
+      size: 58646
+    - path: data/features/test_labels.csv
+      hash: md5
+      md5: 26ad710094a96cc5780b2caac5a1135a
+      size: 311
+    - path: models/candidate_model.pkl
+      hash: md5
+      md5: 3b4fbd5d0c13b153e49978357e99b6ae
+      size: 103567
+    - path: src/model/evaluation.py
+      hash: md5
+      md5: e59d2a2203aa09b08c8bc235e008922b
+      size: 5858
+    - path: src/utils/paths.py
+      hash: md5
+      md5: 872244af7435b0b82eb873c3c27f004d
+      size: 457
+    outs:
+    - path: reports/evaluation_report.json
+      hash: md5
+      md5: c162d2da36c748dec4a2d0cd5ed4dc74
+      size: 400
