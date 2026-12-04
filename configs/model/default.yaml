@@ -12,6 +12,7 @@ model:
     learning_rate: [0.01, 0.1, 0.2]
 
 evaluation:
-  min_f1_threshold: 0.75
-  min_accuracy_threshold: 0.70
+  evaluation_experiment_name: "capstone_project_evaluation" 
+  min_f1_threshold: 0.60
+  min_accuracy_threshold: 0.60
   

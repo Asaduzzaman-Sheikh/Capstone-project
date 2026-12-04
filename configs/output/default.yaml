@@ -28,5 +28,4 @@ model_artifact:
 
 evaluation_artifact:
   evaluation_dir: "reports"
-  evaluation_file: "evaluation_report.txt"
   evaluation_report_file: "evaluation_report.json"

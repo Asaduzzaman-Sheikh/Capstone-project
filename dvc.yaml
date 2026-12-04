@@ -52,3 +52,15 @@ stages:
       - configs/output/default.yaml
     outs:
       - models/candidate_model.pkl
+  model_evaluation:
+    cmd: python -m src.model.evaluation
+    deps:
+      - src/model/evaluation.py
+      - src/utils/paths.py
+      - models/candidate_model.pkl
+      - configs/model/default.yaml
+      - configs/output/default.yaml
+      - data/features/test_features.npz
+      - data/features/test_labels.csv
+    outs:
+      - reports/evaluation_report.json
