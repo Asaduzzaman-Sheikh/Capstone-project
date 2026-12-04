@@ -12,7 +12,7 @@ dist/
 *.egg
 
 # =====================================================================
-# ENVIRONMENTS
+# ENVIRONMENTS & SECRETS
 # =====================================================================
 .env
 .venv
@@ -23,11 +23,9 @@ ENV/
 # =====================================================================
 # DVC TRACKED DIRECTORIES (Data & Models)
 # =====================================================================
+# Ignore the actual data/models files; DVC tracks them via .dvc files
 /data/
 /models/
-# IMPORTANT: Ensure DVC pointer files are NOT ignored
-!data.dvc
-!models.dvc
 
 # =====================================================================
 # MLFLOW
@@ -51,16 +49,17 @@ notebooks/
 .DS_Store
 
 # =====================================================================
-# LOGS & MISC
+# LOGS & CACHES
 # =====================================================================
 *.log
 .mypy_cache/
 .tox/
 .coverage
 htmlcov/
+.pytest_cache/
 
 # =====================================================================
-# CUSTOM EXCLUSIONS (From your original file)
+# CUSTOM EXCLUSIONS
 # =====================================================================
 cred.txt
 s3_local/

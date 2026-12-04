@@ -1,2 +1,6 @@
+[core]
+    remote = origin
+[hydra]
+    enabled = True
 ['remote "origin"']
     url = https://dagshub.com/Asaduzzaman-Sheikh/Capstone-project.dvc

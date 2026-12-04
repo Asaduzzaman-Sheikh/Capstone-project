@@ -1,0 +1,54 @@
+stages:
+  data_ingestion:
+    cmd: python -m src.data.ingestion       # <-- Notice the -m and dots
+    deps:
+      - src/data/ingestion.py
+      - src/utils/paths.py
+      - configs/data/local.yaml
+      - configs/output/default.yaml
+    outs:
+      - data/raw
+      - data/interim
+
+  data_validation:
+    cmd: python -m src.data.validation      # <-- Notice the -m and dots
+    deps:
+      - src/data/validation.py
+      - src/utils/paths.py
+      - data/interim
+      - configs/data/local.yaml
+
+  data_preprocessing:
+    cmd: python -m src.data.preprocessing   # <-- Notice the -m and dots
+    deps:
+      - src/data/preprocessing.py
+      - src/utils/paths.py
+      - data/interim
+      - configs/data/local.yaml
+      - configs/output/default.yaml
+    outs:
+      - data/processed
+
+  feature_engineering:
+    cmd: python -m src.features.engineering # <-- Notice the -m and dots
+    deps:
+      - src/features/engineering.py
+      - src/utils/text_cleaner.py
+      - src/utils/paths.py
+      - data/processed
+      - configs/features/default.yaml
+      - configs/output/default.yaml
+    outs:
+      - data/features
+      - models/tfidf_vectorizer.pkl
+
+  model_training:
+    cmd: python -m src.model.training       # <-- Notice the -m and dots
+    deps:
+      - src/model/training.py
+      - src/utils/paths.py
+      - data/features
+      - configs/model/default.yaml
+      - configs/output/default.yaml
+    outs:
+      - models/candidate_model.pkl

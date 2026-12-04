@@ -71,6 +71,9 @@ class FeatureEngineeringError(CustomException):
 class ModelTrainingError(CustomException):
     """Exception raised for errors during model training."""
     pass
+class ModelEvaluationError(CustomException):
+    """Exception raised for errors during model evaluation."""
+    pass
 class MlflowSetupError(CustomException):
     """Exception raised for errors during MLflow setup."""
     pass
