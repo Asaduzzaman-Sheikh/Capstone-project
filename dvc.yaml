@@ -64,3 +64,14 @@ stages:
       - data/features/test_labels.csv
     outs:
       - reports/evaluation_report.json
+  model_registry:
+    cmd: python -m src.model.registry
+    deps:
+      - src/model/registry.py
+      - src/utils/paths.py
+      - models/candidate_model.pkl
+      - reports/evaluation_report.json
+      - configs/model/default.yaml
+      - configs/output/default.yaml
+    outs:
+      - models/best_model.pkl

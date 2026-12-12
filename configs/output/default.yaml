@@ -29,3 +29,7 @@ model_artifact:
 evaluation_artifact:
   evaluation_dir: "reports"
   evaluation_report_file: "evaluation_report.json"
+
+registry_artifact:
+  registry_dir: "models"
+  best_model_file: "best_model.pkl"

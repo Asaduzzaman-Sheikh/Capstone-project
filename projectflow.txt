@@ -1,32 +1,111 @@
------------------------------------------------ Build Project Structure --------------------------------------------------
-1. Create an environment name "atlas" -> CMD: conda create -n atlas python=3.10
-2. Acitvate the environment -> CMD: conda activate atlas
-3. Check which environment you are using -> CMD: which python
-4. Use cookiecutter for project structur -> CMD: cookiecutter -c v1  ccds https://github.com/drivendataorg/cookiecutter-data-science
-5. Now push to the repo
-================================================ End ==================================================================
+=====================================================================
+CAPSTONE PROJECT: END-TO-END MLOPS PIPELINE FLOW
+=====================================================================
+This document outlines the step-by-step commands used to build, 
+version, and deploy this machine learning pipeline from scratch.
+=====================================================================
 
------------------------------------------------ Set Up MLFlow on Dagshub ------------------------------------------------
-6. Go to the Dagshub
-7. Set up the repo -> Create -> New repo -> Connect a repo from GitHub repo -> Select the desired repo and Connect
-8. Copy experiment URI and code snippet: see cred.txt file
-9. Install dagshub and mlflow to the current environment using requirement.txt
-10. Add all the notebooks used for experiments and run them
-11. Now, initiate dvc -> CMD: dvc init
-12. Add remote repo [initally make a local folder as a remote repo] -> CMD: dvc remote add -d mylocal s3_local
-============================================== End ======================================================================
+-----------------------------------------------------
+PHASE 1: ENVIRONMENT & PROJECT SETUP
+-----------------------------------------------------
+# 1. Create and activate a virtual environment
+conda create -n atlas python=3.10 -y
+conda activate atlas
 
----------------------------------------------- Work In Src ---------------------------------------------------------------
-13. Prepare the following file:
-        - logger
-        - exception handler
-        - make a configs directory out of src -> make data directory -> make default.yaml (data-specific settings)
-            - configs -> config.yaml (the master configuration)
-        - data_ingestion.py
-        - data_validation.py
-        - data_preprocessing.py
-        - feature_engineering.py
-        - model_building.py
-        - model_evaluation.py
-        - register_model.py
+# 2. Install dependencies
+pip install -r requirements.txt
 
+# 3. Install the project as an editable package (crucial for DVC imports)
+pip install -e .
+
+# 4. Set up environment variables (create a .env file with MLflow/DagsHub credentials)
+# MLFLOW_TRACKING_URI="URI"
+# MLFLOW_TRACKING_USERNAME="username"
+# MLFLOW_TRACKING_PASSWORD="YOUR_TOKEN"
+
+
+-----------------------------------------------------
+PHASE 2: DVC INITIALIZATION & REMOTE STORAGE
+-----------------------------------------------------
+# 1. Initialize DVC
+dvc init
+
+# 2. Configure DagsHub as the remote storage for data and models
+dvc remote add -d origin <DagsHub_url>
+
+# 3. Set up authentication (stored locally in .dvc/config.local)
+dvc remote modify origin --local auth basic
+dvc remote modify origin --local user Asaduzzaman-Sheikh
+dvc remote modify origin --local password YOUR_DAGSHUB_TOKEN
+
+
+-----------------------------------------------------
+PHASE 3: PIPELINE EXECUTION (The DVC Magic)
+-----------------------------------------------------
+# To run the entire pipeline (Ingestion -> Validation -> Preprocessing -> Features -> Training -> Evaluation -> Registry)
+dvc repro
+
+# What happens behind the scenes:
+# 1. Ingestion: python -m src.data.ingestion
+# 2. Validation: python -m src.data.validation
+# 3. Preprocessing: python -m src.data.preprocessing
+# 4. Feature Engineering: python -m src.features.engineering
+# 5. Model Training: python -m src.model.training
+# 6. Model Evaluation: python -m src.model.evaluation
+# 7. Model Registry: python -m src.model.registry
+
+# If you only want to run a specific stage (e.g., just training)
+dvc repro model_training
+
+# To see the pipeline graph (DAG)
+dvc dag
+
+
+-----------------------------------------------------
+PHASE 4: VERSIONING & GIT SYNC
+-----------------------------------------------------
+# 1. Push data and model artifacts to DagsHub (DVC remote)
+dvc push
+
+# 2. Stage all code and DVC lock files
+git add .
+git add dvc.lock
+
+# 3. Commit changes
+git commit -m "feat: update pipeline with new model/data"
+
+# 4. Push code to GitHub
+git push origin main
+
+
+-----------------------------------------------------
+PHASE 5: EXPERIMENT TRACKING & MLFLOW
+-----------------------------------------------------
+# To view experiments, go to:
+# dagshub tracking url
+
+# Experiments we are tracking:
+# 1. capstone_project_experiment (Training runs, GridSearch trials)
+# 2. capstone_project_evaluation (Evaluation metrics, Quality Gate)
+
+# To run a specific script manually (for debugging):
+python -m src.data.ingestion
+python -m src.features.engineering
+python -m src.model.training
+
+
+-----------------------------------------------------
+PHASE 6: UTILITIES & DEBUGGING
+-----------------------------------------------------
+# To check the status of DVC (what has changed?)
+dvc status
+
+# To check the status of Git
+git status
+
+# To force DVC to re-run a specific stage if it's stuck
+dvc repro -f model_registry
+
+# To clean the pipeline (removes outputs, forces re-run)
+dvc remove dvc.lock
+dvc repro

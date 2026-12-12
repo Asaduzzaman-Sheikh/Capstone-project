@@ -11,6 +11,7 @@ from .custom_exception import (
     FeatureEngineeringError,
     ModelTrainingError,
     ModelEvaluationError,
+    ModelRegistryError,
     MlflowSetupError,
 )
 
@@ -23,5 +24,6 @@ __all__ = [
     "FeatureEngineeringError",
     "ModelTrainingError",
     "ModelEvaluationError",
+    "ModelRegistryError",
     "MlflowSetupError",
 ]

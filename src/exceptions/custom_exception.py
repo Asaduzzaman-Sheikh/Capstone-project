@@ -77,3 +77,6 @@ class ModelEvaluationError(CustomException):
 class MlflowSetupError(CustomException):
     """Exception raised for errors during MLflow setup."""
     pass
+class ModelRegistryError(CustomException):
+    """Exception raised for errors during model registry operations."""
+    pass
