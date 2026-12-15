@@ -1,8 +1,8 @@
 features:
   vectorizer: "tfidf"
-  max_features: null
-  ngram_range: [1, 1]
-  min_df: 1
-  max_df: 1.0
+  max_features: 5000
+  ngram_range: [1, 2]
+  min_df: 2
+  max_df: 0.95
   lowercase: true
   stop_words: null

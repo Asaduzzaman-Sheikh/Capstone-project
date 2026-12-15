@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#f7f7f2" />
+  <meta name="description" content="Discover the feeling behind any movie review with ReelFeel." />
+  <title>ReelFeel — Movie review sentiment</title>
+  <link rel="stylesheet" href="/static/main.css" />
+  <script src="/static/main.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="ReelFeel home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none">
+          <rect x="4" y="5" width="24" height="22" rx="7" fill="currentColor" />
+          <path d="M13 11.5v9l8-4.5-8-4.5Z" fill="#F7F7F2" />
+        </svg>
+      </span>
+      <span>reel<span class="brand-light">feel</span></span>
+    </a>
+    <nav class="topbar-links" aria-label="Main navigation">
+      <a href="#analyzer">Analyzer</a>
+      <a href="/docs" target="_blank" rel="noreferrer">API docs <span aria-hidden="true">↗</span></a>
+    </nav>
+    <div class="service-status" id="serviceStatus" role="status" aria-live="polite">
+      <span class="status-dot" aria-hidden="true"></span>
+      <span id="statusText">Checking model</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="heroTitle">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-line"></span> A little movie magic, powered by AI</p>
+        <h1 id="heroTitle">Every review<br />has a <span>feeling.</span></h1>
+        <p class="hero-description">The plot twist is how people felt about it. Drop in a movie review and let our model read between the lines.</p>
+        <a class="hero-link" href="#analyzer">Find the feeling <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="art-orbit orbit-one"></div>
+        <div class="art-orbit orbit-two"></div>
+        <div class="poster-card">
+          <div class="poster-topline"><span>THE AUDIENCE</span><span>✳</span></div>
+          <div class="poster-face">☺</div>
+          <div class="poster-caption">FEELS<br />EVERYTHING.</div>
+          <div class="poster-foot"><span>GOOD STORIES</span><span>2026 — ∞</span></div>
+        </div>
+        <span class="floating-note note-top">“Absolutely loved it”</span>
+        <span class="floating-note note-bottom">✦ &nbsp; plot twist: feelings</span>
+      </div>
+    </section>
+
+    <section class="workspace" id="analyzer" aria-labelledby="analyzerTitle">
+      <div class="workspace-heading">
+        <div>
+          <p class="section-kicker">YOUR TURN</p>
+          <h2 id="analyzerTitle">Read the room.</h2>
+        </div>
+        <span class="step-label"><span>01</span> / 01</span>
+      </div>
+
+      <div class="analyzer-grid">
+        <form class="review-card" id="reviewForm">
+          <label class="field-label" for="reviewBox">PASTE A MOVIE REVIEW</label>
+          <div class="textarea-wrap">
+            <textarea id="reviewBox" name="review" maxlength="5000" placeholder="“A breathtaking story, brought to life by performances I'll remember for years...”" aria-describedby="inputHint characterCount"></textarea>
+            <span class="textarea-spark" aria-hidden="true">✳</span>
+          </div>
+          <div class="input-meta">
+            <span id="inputHint">The longer the review, the better the read.</span>
+            <span id="characterCount">0 / 5000</span>
+          </div>
+          <div class="form-actions">
+            <button class="analyze-button" type="submit" id="analyzeButton">
+              <span class="button-label">Analyze the vibe</span>
+              <span class="button-arrow" aria-hidden="true">↗</span>
+            </button>
+            <span class="keyboard-hint">or press <kbd>Ctrl</kbd> <kbd>Enter</kbd></span>
+            <button class="clear-button" type="button" id="clearButton">Clear</button>
+          </div>
+
+          <section class="result-card" id="resultCard" aria-live="polite" aria-atomic="true" hidden>
+            <div class="result-icon" id="resultIcon" aria-hidden="true"></div>
+            <div class="result-content">
+              <p class="result-overline" id="resultOverline">THE VERDICT</p>
+              <h3 id="resultTitle"></h3>
+              <p class="result-copy" id="resultCopy"></p>
+              <div class="confidence-row">
+                <span>Model confidence</span>
+                <strong id="confidenceValue"></strong>
+              </div>
+              <div class="confidence-track" aria-hidden="true"><span id="confidenceBar"></span></div>
+              <p class="model-version" id="modelVersion"></p>
+            </div>
+          </section>
+        </form>
+
+        <aside class="examples-card" aria-labelledby="examplesTitle">
+          <div class="examples-heading">
+            <div>
+              <p class="section-kicker">RANDOM DEMO REVIEWS</p>
+              <h3 id="examplesTitle">Try these reviews</h3>
+            </div>
+            <span class="sparkle" aria-hidden="true">✳</span>
+          </div>
+          <p class="examples-intro">A fresh pair of demo reviews, randomly picked every 10 seconds.</p>
+
+          <button class="sample-card sample-positive" id="positiveReviewButton" type="button" disabled>
+            <span class="sample-tag">＋ FEEL-GOOD</span>
+            <span class="sample-quote" id="positiveReviewText" aria-live="polite" aria-atomic="true">Finding a positive review...</span>
+            <span class="sample-arrow" aria-hidden="true">↗</span>
+          </button>
+          <button class="sample-card sample-negative" id="negativeReviewButton" type="button" disabled>
+            <span class="sample-tag">− NOT THE VIBE</span>
+            <span class="sample-quote" id="negativeReviewText" aria-live="polite" aria-atomic="true">Finding a negative review...</span>
+            <span class="sample-arrow" aria-hidden="true">↗</span>
+          </button>
+          <p class="spotlight-countdown" id="featuredReviewCountdown">Loading dataset reviews...</p>
+
+          <div class="privacy-note"><span aria-hidden="true">✳</span> Your words are only used for this prediction.</div>
+        </aside>
+      </div>
+    </section>
+
+    <footer class="page-footer">
+      <span>Made for the love of the movies <span class="footer-heart" aria-hidden="true">♥</span></span>
+      <a href="/health" target="_blank" rel="noreferrer">System health <span aria-hidden="true">↗</span></a>
+    </footer>
+  </main>
+</body>
+</html>

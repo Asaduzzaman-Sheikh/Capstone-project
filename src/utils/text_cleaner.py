@@ -9,6 +9,7 @@ from nltk.stem import WordNetLemmatizer
 from src.logger import get_logger 
 logger = get_logger(__name__)
 
+
 @lru_cache(maxsize=1)
 def _get_nltk_resources():
     """ 
@@ -22,27 +23,20 @@ def _get_nltk_resources():
             logger.info(f"Downloading NLTK resource: {pkg}")
             nltk.download(pkg, quiet=True)
             logger.info(f"NLTK resource downloaded: {pkg}")
-            
-        stop_words = set(stopwords.words("english"))
-        lemmatizer = WordNetLemmatizer()
-        return stop_words, lemmatizer
     
-def clean_text(text: str) -> str:
-    """
-        Clean a single string:
-        1. Remove URLs
-        2. Remove digits
-        3. Lowercase
-        4. Remove punctuation
-        5. Collapse whitespace
-        6. Remove stopwords
-        7. Lemmatize
+    # Moved outside the loop
+    stop_words = set(stopwords.words("english"))
+    lemmatizer = WordNetLemmatizer()
+    return stop_words, lemmatizer
 
-        Returns the cleaned string. If input is not a string (NaN, None), returns "".
-        """
+
+def clean_text(text: str) -> str:
     if not isinstance(text, str):
         return ""
     stop_words, lemmatizer = _get_nltk_resources()
+    
+    # Remove HTML tags
+    text = re.sub(r"<[^>]+>", " ", text)
     
     # Remove URLs
     text = re.sub(r"http\S+|www\S+|https\S+", "", text)
@@ -51,7 +45,7 @@ def clean_text(text: str) -> str:
     text = "".join(ch for ch in text if not ch.isdigit())
     
     # Lowercase
-    text = text.lower() 
+    text = text.lower()
     
     # Remove punctuation
     text = re.sub(f"[{re.escape(string.punctuation)}]", " ", text)
@@ -61,7 +55,7 @@ def clean_text(text: str) -> str:
     text = re.sub(r"\s+", " ", text).strip()
     
     # Remove stopwords
-    tokens = [w for w in text.split() if w not in stop_words]    
+    tokens = [w for w in text.split() if w not in stop_words]
     
     # Lemmatize
     tokens = [lemmatizer.lemmatize(w) for w in tokens]

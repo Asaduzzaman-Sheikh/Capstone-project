@@ -3,7 +3,7 @@
 # Data Ingestion Parameters
 data_source:
   raw_data_dir: "notebooks"
-  raw_data_file: "data.csv"
+  raw_data_file: "IMDB.csv"
 
 
 # How to split the data (behavioral parameters)

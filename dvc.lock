@@ -5,7 +5,7 @@ stages:
     deps:
     - path: configs/data/local.yaml
       hash: md5
-      md5: b1730b7b1d68b5913f49946416fbd6b4
+      md5: ceecf65ef91b7cb9125afc44d1bb3507
       size: 781
     - path: configs/output/default.yaml
       hash: md5
@@ -22,25 +22,25 @@ stages:
     outs:
     - path: data/interim
       hash: md5
-      md5: 7e9994dcbaa6ab8fa3bcb28cf3f798c5.dir
-      size: 662075
+      md5: 3acba66f903e885c83ae7eb68ae5a242.dir
+      size: 1328255
       nfiles: 2
     - path: data/raw
       hash: md5
-      md5: eac6df3d8ac61caa0ea0e9e8eb2462ef.dir
-      size: 662057
+      md5: 89e4b4d995d6fe43822a1155ddeb015a.dir
+      size: 1327236
       nfiles: 1
   data_validation:
     cmd: python -m src.data.validation
     deps:
     - path: configs/data/local.yaml
       hash: md5
-      md5: b1730b7b1d68b5913f49946416fbd6b4
+      md5: ceecf65ef91b7cb9125afc44d1bb3507
       size: 781
     - path: data/interim
       hash: md5
-      md5: 7e9994dcbaa6ab8fa3bcb28cf3f798c5.dir
-      size: 662075
+      md5: 3acba66f903e885c83ae7eb68ae5a242.dir
+      size: 1328255
       nfiles: 2
     - path: src/data/validation.py
       hash: md5
@@ -55,7 +55,7 @@ stages:
     deps:
     - path: configs/data/local.yaml
       hash: md5
-      md5: b1730b7b1d68b5913f49946416fbd6b4
+      md5: ceecf65ef91b7cb9125afc44d1bb3507
       size: 781
     - path: configs/output/default.yaml
       hash: md5
@@ -63,8 +63,8 @@ stages:
       size: 964
     - path: data/interim
       hash: md5
-      md5: 7e9994dcbaa6ab8fa3bcb28cf3f798c5.dir
-      size: 662075
+      md5: 3acba66f903e885c83ae7eb68ae5a242.dir
+      size: 1328255
       nfiles: 2
     - path: src/data/preprocessing.py
       hash: md5
@@ -77,24 +77,24 @@ stages:
     outs:
     - path: data/processed
       hash: md5
-      md5: 45472c06307e16411eec7f564b7cb43b.dir
-      size: 407217
+      md5: daa135a168f7028202a9f22be34e9cda.dir
+      size: 816457
       nfiles: 2
   feature_engineering:
     cmd: python -m src.features.engineering
     deps:
     - path: configs/features/default.yaml
       hash: md5
-      md5: 4649b77f2ad1f32fb2ac371fe06a5121
-      size: 144
+      md5: 873ec7bf68a2f8c9b19b106c4a2bc48a
+      size: 145
     - path: configs/output/default.yaml
       hash: md5
       md5: ed3c55ced1fd6b9f3f8a93e24f784192
       size: 964
     - path: data/processed
       hash: md5
-      md5: 45472c06307e16411eec7f564b7cb43b.dir
-      size: 407217
+      md5: daa135a168f7028202a9f22be34e9cda.dir
+      size: 816457
       nfiles: 2
     - path: src/features/engineering.py
       hash: md5
@@ -106,18 +106,18 @@ stages:
       size: 457
     - path: src/utils/text_cleaner.py
       hash: md5
-      md5: 6b95a7d919d3e6488a396571300d7648
-      size: 2029
+      md5: d09b7b829e6fe095f282dc00b7bfd0df
+      size: 1777
     outs:
     - path: data/features
       hash: md5
-      md5: 3874d7d6cc2973c01ea03f9e6240659e.dir
-      size: 304336
+      md5: 9dbf10d994072904c3f11d407c195cba.dir
+      size: 642364
       nfiles: 4
     - path: models/tfidf_vectorizer.pkl
       hash: md5
-      md5: c72f71a4fe6cc8e379544405b35268d5
-      size: 201550
+      md5: 960a80db5c820586f16463e5a0c4a109
+      size: 187802
   model_training:
     cmd: python -m src.model.training
     deps:
@@ -131,8 +131,8 @@ stages:
       size: 964
     - path: data/features
       hash: md5
-      md5: 3874d7d6cc2973c01ea03f9e6240659e.dir
-      size: 304336
+      md5: 9dbf10d994072904c3f11d407c195cba.dir
+      size: 642364
       nfiles: 4
     - path: src/model/training.py
       hash: md5
@@ -145,8 +145,8 @@ stages:
     outs:
     - path: models/candidate_model.pkl
       hash: md5
-      md5: 3b4fbd5d0c13b153e49978357e99b6ae
-      size: 103567
+      md5: dff01050fa8982a4477f0ab96c6f232e
+      size: 139395
   model_evaluation:
     cmd: python -m src.model.evaluation
     deps:
@@ -160,16 +160,16 @@ stages:
       size: 964
     - path: data/features/test_features.npz
       hash: md5
-      md5: dc23339252a6ce8aa9cd959477d9435b
-      size: 58646
+      md5: fd3a67a96223c13bcc63e320f716f5d6
+      size: 119966
     - path: data/features/test_labels.csv
       hash: md5
-      md5: 26ad710094a96cc5780b2caac5a1135a
-      size: 311
+      md5: 37a5d6bf02f51ba7e27eae4f38eac830
+      size: 611
     - path: models/candidate_model.pkl
       hash: md5
-      md5: 3b4fbd5d0c13b153e49978357e99b6ae
-      size: 103567
+      md5: dff01050fa8982a4477f0ab96c6f232e
+      size: 139395
     - path: src/model/evaluation.py
       hash: md5
       md5: e59d2a2203aa09b08c8bc235e008922b
@@ -181,8 +181,8 @@ stages:
     outs:
     - path: reports/evaluation_report.json
       hash: md5
-      md5: c162d2da36c748dec4a2d0cd5ed4dc74
-      size: 400
+      md5: 50ffd79e72cc1b19a3ddc12710a5060d
+      size: 401
   model_registry:
     cmd: python -m src.model.registry
     deps:
@@ -196,16 +196,16 @@ stages:
       size: 964
     - path: models/candidate_model.pkl
       hash: md5
-      md5: 3b4fbd5d0c13b153e49978357e99b6ae
-      size: 103567
+      md5: dff01050fa8982a4477f0ab96c6f232e
+      size: 139395
     - path: reports/evaluation_report.json
       hash: md5
-      md5: c162d2da36c748dec4a2d0cd5ed4dc74
-      size: 400
+      md5: 50ffd79e72cc1b19a3ddc12710a5060d
+      size: 401
     - path: src/model/registry.py
       hash: md5
-      md5: 332ecc0b774f93fec32df4b72000d7e3
-      size: 4877
+      md5: 71cc4d617646bf733b61aa8aa229eadf
+      size: 5352
     - path: src/utils/paths.py
       hash: md5
       md5: 872244af7435b0b82eb873c3c27f004d
@@ -213,5 +213,5 @@ stages:
     outs:
     - path: models/best_model.pkl
       hash: md5
-      md5: 3b4fbd5d0c13b153e49978357e99b6ae
-      size: 103567
+      md5: dff01050fa8982a4477f0ab96c6f232e
+      size: 139395

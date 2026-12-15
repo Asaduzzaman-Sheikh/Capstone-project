@@ -22,7 +22,6 @@ class ModelRegister:
         self.report_file = config.output.evaluation_artifact.evaluation_report_file
         
         # Output Configs
-        # 🚨 FIX: Do NOT use resolve_path here. Let it just be the filename string.
         self.best_model_file = config.output.registry_artifact.best_model_file
         
         # Registry Configs
@@ -83,11 +82,21 @@ class ModelRegister:
                     registered_model_name = self.model_name,
                     skops_trusted_types = ["xgboost.core.Booster", "xgboost.sklearn.XGBClassifier"]
                 )
+                client = mlflow.tracking.MlflowClient()
+                latest_versions = client.get_latest_versions(self.model_name, stages=['None'])
+                if latest_versions:
+                    latest_version = latest_versions[0].version
+                    client.transition_model_version_stage(
+                        name = self.model_name,
+                        version = latest_version,
+                        stage = self.stage,
+                        archive_existing_versions = True
+                    )
+                logger.info(f"Model {self.model_name} version {latest_version} transitioned to {self.stage}")
                 logger.info(
                     f"Model {self.model_name} registered successfully"
                 )
                 
-                # 🚨 FIX: Combine model_dir and best_model_file to save inside models/
                 best_model_path = self.model_dir / self.best_model_file
                 joblib.dump(model, best_model_path)
                 logger.info(
