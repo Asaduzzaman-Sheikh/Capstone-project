@@ -1,14 +1,11 @@
 import os
-import random
 import sys
 import joblib
 import mlflow
 import mlflow.sklearn
-from pathlib import Path
-from typing import List, Optional
 
 from contextlib import asynccontextmanager
-from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, Field
@@ -31,74 +28,13 @@ class PredictionRequest(BaseModel):
         min_length=1,
         max_length=5000,
         description="The movie review text to classify",
-        examples=["This movie was absolutely fantastic!"]
+        examples=["This movie was absolutely fantastic!"],
     )
 
 class PredictionResponse(BaseModel):
     sentiment: str = Field(..., description="Either 'positive' or 'negative'")
     confidence: float = Field(..., description="Probability of the predicted class")
     model_version: str = Field(..., description="The version of the model used for inference")
-
-class FeaturedReviewResponse(BaseModel):
-    id: int
-    review: str
-    sentiment: str
-
-class FeaturedReviewsResponse(BaseModel):
-    reviews: List[FeaturedReviewResponse]
-
-FEATURED_REVIEW_SAMPLES = (
-    FeaturedReviewResponse(
-        id=1,
-        sentiment="positive",
-        review="A wonderfully warm film with memorable characters, a clever story, and a finale that stayed with me long after the credits.",
-    ),
-    FeaturedReviewResponse(
-        id=2,
-        sentiment="positive",
-        review="Beautifully acted and full of heart. Every scene feels purposeful, and I left the theater smiling.",
-    ),
-    FeaturedReviewResponse(
-        id=3,
-        sentiment="positive",
-        review="Funny, thoughtful, and surprisingly moving. The cast has great chemistry and the soundtrack is perfect.",
-    ),
-    FeaturedReviewResponse(
-        id=4,
-        sentiment="positive",
-        review="An inventive little gem: sharp dialogue, gorgeous visuals, and a story I can't wait to watch again.",
-    ),
-    FeaturedReviewResponse(
-        id=5,
-        sentiment="positive",
-        review="The kind of movie that makes two hours fly by. Charming performances, real laughs, and a satisfying ending.",
-    ),
-    FeaturedReviewResponse(
-        id=101,
-        sentiment="negative",
-        review="A slow, confusing mess with flat dialogue and characters I never cared about. I was checking the time before the halfway point.",
-    ),
-    FeaturedReviewResponse(
-        id=102,
-        sentiment="negative",
-        review="The plot goes nowhere, the jokes miss, and the performances feel awkward. I left wondering why this movie was made.",
-    ),
-    FeaturedReviewResponse(
-        id=103,
-        sentiment="negative",
-        review="A forgettable movie with too many clichés and not enough story. Even the promising premise goes nowhere.",
-    ),
-    FeaturedReviewResponse(
-        id=104,
-        sentiment="negative",
-        review="Loud, overlong, and surprisingly dull. The ending arrives without resolving anything that made the story interesting.",
-    ),
-    FeaturedReviewResponse(
-        id=105,
-        sentiment="negative",
-        review="The acting is uneven, the pacing drags, and the dialogue sounds forced. This one was not for me.",
-    ),
-)
 
 
 # ==========================================
@@ -108,7 +44,6 @@ FEATURED_REVIEW_SAMPLES = (
 async def lifespan(app: FastAPI):
     logger.info("Starting up: Loading vectorizer and model...")
 
-    # Load vectorizer
     vectorizer_path = resolve_path("models/tfidf_vectorizer.pkl")
     if not vectorizer_path.exists():
         raise CustomException(
@@ -117,11 +52,11 @@ async def lifespan(app: FastAPI):
     app.state.vectorizer = joblib.load(vectorizer_path)
     logger.info(f"Vectorizer loaded from {vectorizer_path} successfully")
 
-    # Configure MLflow & load registered model
     setup_mlflow()
     mlflow.set_experiment("capstone_project_evaluation")
 
-    model_uri = "models:/capstone_xgboost/Staging"
+    # Load by ALIAS (modern MLflow API)
+    model_uri = "models:/capstone_xgboost@staging"
     try:
         app.state.model = mlflow.sklearn.load_model(model_uri)
         logger.info(f"Model loaded from Registry -> {model_uri}")
@@ -129,9 +64,7 @@ async def lifespan(app: FastAPI):
         logger.warning(f"Could not load from Registry {e} -> Falling back to local model")
         local_model_path = resolve_path("models/best_model.pkl")
         if not local_model_path.exists():
-            raise CustomException(
-                "No model available in Registry or local disk", sys
-            )
+            raise CustomException("No model available in Registry or local disk", sys)
         app.state.model = joblib.load(local_model_path)
         logger.info("Local fallback model loaded")
 
@@ -156,7 +89,6 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-# Mount static files and templates
 app.mount("/static", StaticFiles(directory="static"), name="static")
 templates = Jinja2Templates(directory="templates")
 
@@ -187,32 +119,6 @@ def ready():
 
 
 # ==========================================
-# Featured Review Endpoint
-# ==========================================
-@app.get("/featured-reviews", response_model=FeaturedReviewsResponse, tags=["Examples"])
-def featured_reviews(exclude_ids: Optional[List[int]] = Query(default=None)):
-    excluded_ids = set(exclude_ids or [])
-    selected_reviews = []
-
-    for sentiment in ("positive", "negative"):
-        available_reviews = [
-            review
-            for review in FEATURED_REVIEW_SAMPLES
-            if review.sentiment == sentiment and review.id not in excluded_ids
-        ]
-        if not available_reviews:
-            raise HTTPException(
-                status_code=503,
-                detail=f"No new {sentiment} review samples are available.",
-            )
-        selected_review = random.choice(available_reviews)
-        selected_reviews.append(selected_review)
-        excluded_ids.add(selected_review.id)
-
-    return FeaturedReviewsResponse(reviews=selected_reviews)
-
-
-# ==========================================
 # Prediction Endpoint
 # ==========================================
 @app.post("/predict", response_model=PredictionResponse, tags=["Inference"])
@@ -232,9 +138,13 @@ def predict(request: PredictionRequest):
 
         sentiment = "positive" if prediction == 1 else "negative"
 
+        # Get model version via alias (modern API)
         client = mlflow.tracking.MlflowClient()
-        versions = client.get_latest_versions("capstone_xgboost", stages=["Staging"])
-        model_version = versions[0].version if versions else "unknown"
+        try:
+            mv = client.get_model_version_by_alias("capstone_xgboost", "staging")
+            model_version = mv.version
+        except Exception:
+            model_version = "unknown"
 
         logger.info(f"Prediction: {sentiment} (confidence: {confidence:.4f})")
 

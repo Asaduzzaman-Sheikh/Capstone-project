@@ -3,9 +3,9 @@ requires = ["setuptools>=61.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "src"
+name = "capstone-project"
 version = "0.1.0"
-description = "This capstone project is the full demonstration of end-to-end machine learning project using MLOps"
+description = "This capstone project is a full demonstration of an end-to-end machine learning project using MLOps"
 authors = [{name = "Asaduzzaman"}]
 requires-python = ">=3.9"
 
@@ -14,3 +14,12 @@ package-dir = {"" = "src"}
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-v --strict-markers"
+filterwarnings = [
+    "ignore::DeprecationWarning:starlette.*",
+    "ignore::FutureWarning:mlflow.*",
+]

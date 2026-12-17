@@ -204,8 +204,8 @@ stages:
       size: 401
     - path: src/model/registry.py
       hash: md5
-      md5: 71cc4d617646bf733b61aa8aa229eadf
-      size: 5352
+      md5: 0081a28660c74b5dea576feb5beacd50
+      size: 5922
     - path: src/utils/paths.py
       hash: md5
       md5: 872244af7435b0b82eb873c3c27f004d
