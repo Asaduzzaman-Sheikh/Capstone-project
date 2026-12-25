@@ -1,0 +1,36 @@
+# Git / DVC metadata
+.git
+.gitignore
+.dvc
+.dvcignore
+
+# DVC-tracked artifacts (fetched from MLflow at runtime)
+data/
+models/
+notebooks/
+reports/
+logs/
+outputs/
+
+# Secrets
+.env
+
+# Python caches
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.tox/
+.coverage
+htmlcov/
+*.egg-info/
+src.egg-info/
+capstone_project.egg-info/
+
+# IDEs / OS
+.vscode/
+.idea/
+.DS_Store
+*.swp
