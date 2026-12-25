@@ -1,5 +1,6 @@
 import json
 import sys
+
 import joblib
 import mlflow
 import mlflow.sklearn
@@ -7,8 +8,8 @@ from omegaconf import DictConfig
 
 from src.exceptions import ModelRegistryError
 from src.logger import get_logger
-from src.utils.paths import resolve_path
 from src.utils.mlflow_setup import setup_mlflow
+from src.utils.paths import resolve_path
 
 logger = get_logger(__name__)
 
@@ -19,7 +20,9 @@ class ModelRegister:
         self.model_dir = resolve_path(config.output.model_artifact.model_dir)
         self.candidate_model_file = config.output.model_artifact.candidate_model_file
 
-        self.evaluation_dir = resolve_path(config.output.evaluation_artifact.evaluation_dir)
+        self.evaluation_dir = resolve_path(
+            config.output.evaluation_artifact.evaluation_dir
+        )
         self.report_file = config.output.evaluation_artifact.evaluation_report_file
 
         # Output Configs
@@ -72,9 +75,7 @@ class ModelRegister:
                 # Filter metrics to only include scalar values (int/float)
                 all_metrics = report.get("metrics", {})
                 scalar_metrics = {
-                    k: v
-                    for k, v in all_metrics.items()
-                    if isinstance(v, (int, float))
+                    k: v for k, v in all_metrics.items() if isinstance(v, (int, float))
                 }
                 mlflow.log_metrics(scalar_metrics)
 
@@ -137,9 +138,7 @@ class ModelRegister:
         except ModelRegistryError:
             raise
         except Exception as e:
-            raise ModelRegistryError(
-                f"Error during model registration: {e}", sys
-            )
+            raise ModelRegistryError(f"Error during model registration: {e}", sys)
 
 
 if __name__ == "__main__":

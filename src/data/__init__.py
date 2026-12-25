@@ -1,7 +1,6 @@
 from .ingestion import DataIngestor
-from .validation import DataValidator
 from .preprocessing import DataPreprocessor
-
+from .validation import DataValidator
 
 __all__ = [
     "DataIngestor",

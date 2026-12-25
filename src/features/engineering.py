@@ -1,12 +1,13 @@
-import pandas as pd
 import sys
-import joblib
-from omegaconf import DictConfig
-from sklearn.feature_extraction.text import TfidfVectorizer, CountVectorizer
-from scipy.sparse import save_npz
 
-from src.logger import get_logger
+import joblib
+import pandas as pd
+from omegaconf import DictConfig
+from scipy.sparse import save_npz
+from sklearn.feature_extraction.text import CountVectorizer, TfidfVectorizer
+
 from src.exceptions import FeatureEngineeringError
+from src.logger import get_logger
 from src.utils.paths import resolve_path
 
 logger = get_logger(__name__)
@@ -21,7 +22,9 @@ class FeatureEngineer:
 
     def __init__(self, config: DictConfig):
         # --- Inputs (Processed Data) ---
-        self.processed_dir = resolve_path(config.output.processed_artifact.processed_data_dir)
+        self.processed_dir = resolve_path(
+            config.output.processed_artifact.processed_data_dir
+        )
         self.train_file = config.output.processed_artifact.train_processed_file
         self.test_file = config.output.processed_artifact.test_processed_file
 
@@ -68,7 +71,8 @@ class FeatureEngineer:
         else:
             raise FeatureEngineeringError(
                 f"Unsupported vectorizer type: {self.vectorizer_type}. "
-                "Supported types are 'tfidf' and 'count'.", sys
+                "Supported types are 'tfidf' and 'count'.",
+                sys,
             )
 
     def run(self) -> None:
@@ -81,13 +85,16 @@ class FeatureEngineer:
             if not train_path.exists() or not test_path.exists():
                 raise FeatureEngineeringError(
                     f"Processed data missing. Run preprocessing first. "
-                    f"Looked in -> {self.processed_dir}", sys
+                    f"Looked in -> {self.processed_dir}",
+                    sys,
                 )
 
             # 2. Load processed data
             train_df = pd.read_csv(train_path)
             test_df = pd.read_csv(test_path)
-            logger.info(f"Loaded processed data. Train: {train_df.shape}, Test: {test_df.shape}")
+            logger.info(
+                f"Loaded processed data. Train: {train_df.shape}, Test: {test_df.shape}"
+            )
 
             # 3. Separate X and y
             X_train_text = train_df[self.text_column].fillna("")
@@ -118,13 +125,21 @@ class FeatureEngineer:
 
             save_npz(self.features_dir / self.train_features_file, X_train_vec)
             save_npz(self.features_dir / self.test_features_file, X_test_vec)
-            logger.info(f"Saved train features -> {self.features_dir / self.train_features_file}")
-            logger.info(f"Saved test features  -> {self.features_dir / self.test_features_file}")
+            logger.info(
+                f"Saved train features -> {self.features_dir / self.train_features_file}"
+            )
+            logger.info(
+                f"Saved test features  -> {self.features_dir / self.test_features_file}"
+            )
 
             y_train.to_csv(self.features_dir / self.train_labels_file, index=False)
             y_test.to_csv(self.features_dir / self.test_labels_file, index=False)
-            logger.info(f"Saved train labels -> {self.features_dir / self.train_labels_file}")
-            logger.info(f"Saved test labels  -> {self.features_dir / self.test_labels_file}")
+            logger.info(
+                f"Saved train labels -> {self.features_dir / self.train_labels_file}"
+            )
+            logger.info(
+                f"Saved test labels  -> {self.features_dir / self.test_labels_file}"
+            )
 
             logger.info("Feature engineering pipeline completed successfully.")
 
@@ -139,6 +154,7 @@ class FeatureEngineer:
 # --- Debug entry point (run with: python src/features/engineering.py) ---
 if __name__ == "__main__":
     import hydra
+
     from src.logger import setup_logging
 
     setup_logging()

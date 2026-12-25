@@ -1,19 +1,19 @@
-import pandas as pd
 import sys
+
 import joblib
 import mlflow
 import mlflow.sklearn
-
+import pandas as pd
 from dotenv import load_dotenv
 from omegaconf import DictConfig
 from scipy.sparse import load_npz
-from src.utils.mlflow_setup import setup_mlflow
-from xgboost import XGBClassifier
-from sklearn.model_selection import GridSearchCV, train_test_split
 from sklearn.metrics import accuracy_score, f1_score, precision_score, recall_score
+from sklearn.model_selection import GridSearchCV, train_test_split
+from xgboost import XGBClassifier
 
 from src.exceptions import ModelTrainingError
 from src.logger import get_logger
+from src.utils.mlflow_setup import setup_mlflow
 from src.utils.paths import resolve_path
 
 logger = get_logger(__name__)
@@ -30,7 +30,9 @@ class ModelTrainer:
 
         # Outputs Configs
         self.models_dir = resolve_path(config.output.model_artifact.model_dir)
-        self.candidate_model_file = config.output.model_artifact.candidate_model_file  # Fixed typo
+        self.candidate_model_file = (
+            config.output.model_artifact.candidate_model_file
+        )  # Fixed typo
         self.best_model_file = config.output.model_artifact.best_model_file
 
         # Model Configs
@@ -46,14 +48,21 @@ class ModelTrainer:
             logger.info("Loading feature matrices...")
             X_train_full = load_npz(self.features_dir / self.train_features_file)
             X_test = load_npz(self.features_dir / self.test_features_file)
-            y_train_full = pd.read_csv(self.features_dir / self.train_labels_file).iloc[:, 0]
-            y_test = pd.read_csv(self.features_dir / self.test_labels_file).iloc[:, 0]
+            y_train_full = pd.read_csv(self.features_dir / self.train_labels_file).iloc[
+                :, 0
+            ]
+            # y_test = pd.read_csv(self.features_dir / self.test_labels_file).iloc[:, 0]
 
-            logger.info(f"Data loaded -> X_train: {X_train_full.shape}, X_test: {X_test.shape}")
+            logger.info(
+                f"Data loaded -> X_train: {X_train_full.shape}, X_test: {X_test.shape}"
+            )
 
-            logger.info(f"Splitting training data into train/validation sets (val_size = {self.validation_size})...")
+            logger.info(
+                f"Splitting training data into train/validation sets (val_size = {self.validation_size})..."
+            )
             X_train, X_val, y_train, y_val = train_test_split(
-                X_train_full, y_train_full,
+                X_train_full,
+                y_train_full,
                 test_size=self.validation_size,
                 random_state=self.random_state,
                 stratify=y_train_full,
@@ -77,7 +86,9 @@ class ModelTrainer:
             )
 
             # Grid Search
-            logger.info(f"Starting GridSearchCV (cv={self.cv_folds}, scoring={self.scoring})...")
+            logger.info(
+                f"Starting GridSearchCV (cv={self.cv_folds}, scoring={self.scoring})..."
+            )
             grid_search = GridSearchCV(
                 estimator=base_model,
                 param_grid=self.param_grid,
@@ -124,11 +135,11 @@ class ModelTrainer:
 
                 mlflow.sklearn.log_model(
                     best_model,
-                    name="candidate_model",  
+                    name="candidate_model",
                     input_example=input_example,
                     skops_trusted_types=[
                         "xgboost.core.Booster",
-                        "xgboost.sklearn.XGBClassifier",  
+                        "xgboost.sklearn.XGBClassifier",
                     ],
                 )
 

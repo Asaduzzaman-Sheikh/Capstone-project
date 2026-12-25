@@ -1,19 +1,19 @@
 import os
 import sys
+from contextlib import asynccontextmanager
+
 import joblib
 import mlflow
 import mlflow.sklearn
-
-from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, Field
 
-from src.logger import get_logger, setup_logging
 from src.exceptions import CustomException
-from src.utils.paths import resolve_path
+from src.logger import get_logger, setup_logging
 from src.utils.mlflow_setup import setup_mlflow
+from src.utils.paths import resolve_path
 
 setup_logging()
 logger = get_logger(__name__)
@@ -31,10 +31,13 @@ class PredictionRequest(BaseModel):
         examples=["This movie was absolutely fantastic!"],
     )
 
+
 class PredictionResponse(BaseModel):
     sentiment: str = Field(..., description="Either 'positive' or 'negative'")
     confidence: float = Field(..., description="Probability of the predicted class")
-    model_version: str = Field(..., description="The version of the model used for inference")
+    model_version: str = Field(
+        ..., description="The version of the model used for inference"
+    )
 
 
 # ==========================================
@@ -61,7 +64,9 @@ async def lifespan(app: FastAPI):
         app.state.model = mlflow.sklearn.load_model(model_uri)
         logger.info(f"Model loaded from Registry -> {model_uri}")
     except Exception as e:
-        logger.warning(f"Could not load from Registry {e} -> Falling back to local model")
+        logger.warning(
+            f"Could not load from Registry {e} -> Falling back to local model"
+        )
         local_model_path = resolve_path("models/best_model.pkl")
         if not local_model_path.exists():
             raise CustomException("No model available in Registry or local disk", sys)
@@ -110,6 +115,7 @@ def root(request: Request):
 @app.get("/health", tags=["Operations"])
 def health():
     return {"status": "healthy"}
+
 
 @app.get("/ready", tags=["Operations"])
 def ready():

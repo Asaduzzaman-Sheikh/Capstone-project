@@ -12,6 +12,7 @@ LOG_DIR.mkdir(parents=True, exist_ok=True)
 # Log file
 LOG_FILE = LOG_DIR / "application.log"
 
+
 def setup_logging() -> None:
     """Configure application-wide logging."""
     if logging.getLogger().hasHandlers():
@@ -23,7 +24,7 @@ def setup_logging() -> None:
         "formatters": {
             "standard": {
                 "format": "%(asctime)s | %(levelname)s | %(name)s:%(lineno)d | %(message)s",
-                "datefmt": "%Y-%m-%d %H:%M:%S"
+                "datefmt": "%Y-%m-%d %H:%M:%S",
             }
         },
         "handlers": {
@@ -39,15 +40,13 @@ def setup_logging() -> None:
                 "filename": str(LOG_FILE),
                 "maxBytes": 5 * 1024 * 1024,
                 "backupCount": 5,
-                "encoding": "utf8"
-            }
+                "encoding": "utf8",
+            },
         },
-        "root": {
-            "level": "DEBUG",
-            "handlers": ["console", "file"]
-        }
+        "root": {"level": "DEBUG", "handlers": ["console", "file"]},
     }
     logging.config.dictConfig(logging_config)
+
 
 def get_logger(name: str) -> logging.Logger:
     """Helper function to get a logger."""

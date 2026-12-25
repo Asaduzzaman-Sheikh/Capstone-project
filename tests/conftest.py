@@ -1,4 +1,3 @@
-import os
 from pathlib import Path
 
 import joblib
@@ -8,7 +7,6 @@ from dotenv import load_dotenv
 from fastapi.testclient import TestClient
 
 from src.utils.paths import resolve_path
-
 
 # Load .env from project root once for the whole test session
 PROJECT_ROOT = Path(__file__).resolve().parents[1]

@@ -1,6 +1,7 @@
+from types import SimpleNamespace
+
 import pandas as pd
 import pytest
-from types import SimpleNamespace
 
 from src.data.validation import DataValidator
 from src.exceptions import DataValidationError

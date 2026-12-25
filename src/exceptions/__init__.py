@@ -6,13 +6,13 @@ Allows for clean imports: from src.exceptions import DataIngestionError
 from .custom_exception import (
     CustomException,
     DataIngestionError,
-    DataValidationError,
     DataPreprocessingError,
+    DataValidationError,
     FeatureEngineeringError,
-    ModelTrainingError,
+    MlflowSetupError,
     ModelEvaluationError,
     ModelRegistryError,
-    MlflowSetupError,
+    ModelTrainingError,
 )
 
 # __all__ explicitly defines what is exported when someone uses `from src.exceptions import *`
