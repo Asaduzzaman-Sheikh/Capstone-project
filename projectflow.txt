@@ -1,111 +1,281 @@
 =====================================================================
-CAPSTONE PROJECT: END-TO-END MLOPS PIPELINE FLOW
-=====================================================================
-This document outlines the step-by-step commands used to build, 
-version, and deploy this machine learning pipeline from scratch.
+CAPSTONE PROJECT — END-TO-END MLOPS WORKFLOW
 =====================================================================
 
------------------------------------------------------
-PHASE 1: ENVIRONMENT & PROJECT SETUP
------------------------------------------------------
-# 1. Create and activate a virtual environment
+This document records the full industry-grade MLOps workflow built for
+the Capstone Project: from data ingestion to containerized deployment
+and automated CI.
+
+---------------------------------------------------------------------
+1. PROJECT ARCHITECTURE
+---------------------------------------------------------------------
+
+Core stack:
+- Configuration: Hydra + OmegaConf
+- Data/Model Versioning: DVC + DagsHub
+- Experiment Tracking: MLflow + DagsHub
+- Model Registry: MLflow aliases (modern, stage-free)
+- API: FastAPI + Pydantic v2
+- UI: Jinja2 + static CSS/JS
+- Logging: rotating file + console
+- Error handling: custom exceptions
+- Testing: pytest (unit, API, UI)
+- Containerization: Docker + Docker Hub
+- CI: GitHub Actions
+
+Pipeline DAG (DVC stages):
+data_ingestion
+  → data_validation
+  → data_preprocessing
+  → feature_engineering
+  → model_training
+  → model_evaluation
+  → model_registry
+
+---------------------------------------------------------------------
+2. ENVIRONMENT SETUP
+---------------------------------------------------------------------
+
 conda create -n atlas python=3.10 -y
 conda activate atlas
-
-# 2. Install dependencies
 pip install -r requirements.txt
-
-# 3. Install the project as an editable package (crucial for DVC imports)
 pip install -e .
 
-# 4. Set up environment variables (create a .env file with MLflow/DagsHub credentials)
-# MLFLOW_TRACKING_URI="URI"
-# MLFLOW_TRACKING_USERNAME="username"
-# MLFLOW_TRACKING_PASSWORD="YOUR_TOKEN"
+Create .env (never commit):
+MLFLOW_TRACKING_URI=https://dagshub.com/<user>/<repo>.mlflow
+MLFLOW_TRACKING_USERNAME=<user>
+MLFLOW_TRACKING_PASSWORD=<token>
 
+---------------------------------------------------------------------
+3. DVC PIPELINE SETUP
+---------------------------------------------------------------------
 
------------------------------------------------------
-PHASE 2: DVC INITIALIZATION & REMOTE STORAGE
------------------------------------------------------
-# 1. Initialize DVC
 dvc init
-
-# 2. Configure DagsHub as the remote storage for data and models
-dvc remote add -d origin <DagsHub_url>
-
-# 3. Set up authentication (stored locally in .dvc/config.local)
+dvc remote add -d origin https://dagshub.com/<user>/<repo>.dvc
 dvc remote modify origin --local auth basic
-dvc remote modify origin --local user Asaduzzaman-Sheikh
-dvc remote modify origin --local password YOUR_DAGSHUB_TOKEN
+dvc remote modify origin --local user <user>
+dvc remote modify origin --local password <token>
 
+Pipeline definition lives in:
+- dvc.yaml
+- dvc.lock
 
------------------------------------------------------
-PHASE 3: PIPELINE EXECUTION (The DVC Magic)
------------------------------------------------------
-# To run the entire pipeline (Ingestion -> Validation -> Preprocessing -> Features -> Training -> Evaluation -> Registry)
+Stage commands use `python -m src.<package>.<module>` so imports work
+inside the project environment.
+
+Run entire pipeline:
 dvc repro
 
-# What happens behind the scenes:
-# 1. Ingestion: python -m src.data.ingestion
-# 2. Validation: python -m src.data.validation
-# 3. Preprocessing: python -m src.data.preprocessing
-# 4. Feature Engineering: python -m src.features.engineering
-# 5. Model Training: python -m src.model.training
-# 6. Model Evaluation: python -m src.model.evaluation
-# 7. Model Registry: python -m src.model.registry
-
-# If you only want to run a specific stage (e.g., just training)
-dvc repro model_training
-
-# To see the pipeline graph (DAG)
-dvc dag
-
-
------------------------------------------------------
-PHASE 4: VERSIONING & GIT SYNC
------------------------------------------------------
-# 1. Push data and model artifacts to DagsHub (DVC remote)
+Push artifacts:
 dvc push
 
-# 2. Stage all code and DVC lock files
-git add .
-git add dvc.lock
+Check graph:
+dvc dag
 
-# 3. Commit changes
-git commit -m "feat: update pipeline with new model/data"
+---------------------------------------------------------------------
+4. PIPELINE STAGES IMPLEMENTED
+---------------------------------------------------------------------
 
-# 4. Push code to GitHub
-git push origin main
+4.1 Data Ingestion (src/data/ingestion.py)
+- Fetch source CSV from notebooks/
+- Save raw artifact to data/raw/
+- Split into train/test into data/interim/
+- Config-driven paths and split parameters
 
+4.2 Data Validation (src/data/validation.py)
+- Validate schema: required columns + dtypes
+- Validate null fraction per column
+- Validate minimum row counts per split
+- Fail fast using DataValidationError
 
------------------------------------------------------
-PHASE 5: EXPERIMENT TRACKING & MLFLOW
------------------------------------------------------
-# To view experiments, go to:
-# dagshub tracking url
+4.3 Data Preprocessing (src/data/preprocessing.py)
+- Filter valid sentiment labels
+- Clean text via src/utils/text_cleaner.py
+- Encode labels to integers
+- Save processed splits to data/processed/
 
-# Experiments we are tracking:
-# 1. capstone_project_experiment (Training runs, GridSearch trials)
-# 2. capstone_project_evaluation (Evaluation metrics, Quality Gate)
+4.4 Feature Engineering (src/features/engineering.py)
+- Fit TF-IDF on train only (no leakage)
+- Transform train/test
+- Save sparse matrices (.npz) and labels (.csv) to data/features/
+- Save fitted vectorizer to models/tfidf_vectorizer.pkl
 
-# To run a specific script manually (for debugging):
-python -m src.data.ingestion
-python -m src.features.engineering
-python -m src.model.training
+4.5 Model Training (src/model/training.py)
+- Load feature matrices and labels
+- Split train into train/validation
+- GridSearchCV over configurable XGBoost grid
+- Log all trials + candidate model to MLflow
+- Save candidate_model.pkl
 
+4.6 Model Evaluation (src/model/evaluation.py)
+- Load candidate model and locked test set
+- Compute accuracy/precision/recall/F1 + confusion matrix
+- Apply quality gates from config
+- Write reports/evaluation_report.json
+- Log evaluation metrics to a dedicated MLflow experiment
+- Fail pipeline if quality gate fails
 
------------------------------------------------------
-PHASE 6: UTILITIES & DEBUGGING
------------------------------------------------------
-# To check the status of DVC (what has changed?)
-dvc status
+4.7 Model Registry (src/model/registry.py)
+- Require evaluation report with passed=true
+- Register candidate model in MLflow
+- Assign alias `staging` (modern alias API)
+- Save best_model.pkl locally
+- Fetchable via models:/capstone_xgboost@staging
 
-# To check the status of Git
-git status
+---------------------------------------------------------------------
+5. SERVING (app.py)
+---------------------------------------------------------------------
 
-# To force DVC to re-run a specific stage if it's stuck
-dvc repro -f model_registry
+FastAPI app:
+- Lifespan loads vectorizer + registered model once at startup
+- Loads model from Registry using alias: models:/capstone_xgboost@staging
+- Falls back to local model if registry unavailable
+- Cleans text with the same clean_text() used in training
+- Pydantic request/response contracts
+- Endpoints:
+    GET  /health
+    GET  /ready
+    POST /predict
+    GET  /         (Jinja2 UI)
 
-# To clean the pipeline (removes outputs, forces re-run)
-dvc remove dvc.lock
-dvc repro
+UI:
+- templates/index.html
+- static/main.css
+- static/main.js
+
+Run locally:
+python app.py
+
+Verify:
+curl http://localhost:8000/health
+curl http://localhost:8000/ready
+curl -X POST http://localhost:8000/predict \
+  -H "Content-Type: application/json" \
+  -d '{"review": "This movie was fantastic!"}'
+
+---------------------------------------------------------------------
+6. TESTING (pytest)
+---------------------------------------------------------------------
+
+Test suite covers:
+- tests/test_paths.py
+- tests/test_text_cleaner.py
+- tests/test_validation.py
+- tests/test_api.py
+- tests/test_ui.py
+
+Test design:
+- Mock model/vectorizer in app.state
+- No MLflow/network dependency during tests
+- Fast, deterministic, offline
+
+Run:
+pytest tests/ -v
+
+---------------------------------------------------------------------
+7. CODE QUALITY
+---------------------------------------------------------------------
+
+Tools:
+- black (formatting, line length 88)
+- isort (import order, black profile)
+- flake8 (lint, max-line-length 88, ignore E203/W503)
+- pytest (tests)
+
+Commands:
+black --check src app.py tests
+isort --check-only src app.py tests
+flake8 src app.py tests
+pytest tests/ -v
+
+Configuration:
+- pyproject.toml (black + isort + pytest)
+- tox.ini or .flake8 (flake8 config)
+
+---------------------------------------------------------------------
+8. DOCKER
+---------------------------------------------------------------------
+
+Dockerfile:
+- Base: python:3.10-slim
+- Requirements installed before code copy (layer caching)
+- Global NLTK_DATA=/usr/local/share/nltk_data
+- NLTK resources downloaded at build time with chmod
+- Project installed with pip install -e .
+- Non-root user appuser
+- HEALTHCHECK against /health
+- CMD: uvicorn app:app --host 0.0.0.0 --port 8000
+
+Docker hardening flags used at runtime:
+--read-only
+--tmpfs=/tmp
+-v logs:/app/logs
+-v models:/app/models:ro
+--cap-drop=ALL
+--security-opt no-new-privileges
+
+Build:
+docker build --no-cache -t capstone-api:latest .
+
+Run on Windows Git Bash:
+MSYS_NO_PATHCONV=1 docker run --rm \
+  -p 8000:8000 \
+  --env-file .env \
+  --read-only \
+  "--tmpfs=/tmp" \
+  "-v=E:/MLOps/Capstone-project/logs:/app/logs" \
+  "-v=E:/MLOps/Capstone-project/models:/app/models:ro" \
+  --cap-drop=ALL \
+  --security-opt no-new-privileges \
+  capstone-api:latest
+
+Tag and push:
+docker tag capstone-api:latest asaduzzaman777/capstone-api:latest
+docker push asaduzzaman777/capstone-api:latest
+
+---------------------------------------------------------------------
+9. GITHUB ACTIONS CI
+---------------------------------------------------------------------
+
+Workflow: .github/workflows/ci.yml
+
+Triggers: push and pull_request on main
+
+Steps:
+- Checkout
+- Setup Python 3.10
+- Install requirements + editable package
+- Download NLTK resources
+- black --check
+- isort --check-only
+- flake8
+- pytest
+
+Result: CI pipeline passing green.
+
+---------------------------------------------------------------------
+10. CURRENT STATUS
+---------------------------------------------------------------------
+
+Completed:
+- Hydra configuration system
+- DVC pipeline + DagsHub remote
+- Custom logger and exceptions
+- Data ingestion, validation, preprocessing
+- Feature engineering
+- Model training, evaluation gate, registry (aliases)
+- FastAPI backend + UI
+- 24 passing tests
+- Code quality tooling (black/isort/flake8)
+- Dockerfile + Docker image pushed to Docker Hub
+- GitHub Actions CI
+
+Remaining / optional:
+- Makefile for standardized developer commands
+- README.md with architecture, setup, and usage
+- AWS deployment (EC2 + ECR / App Runner) — deferred
+- Model performance improvements (larger dataset / tuning)
+
+=====================================================================
+END OF WORKFLOW DOCUMENT
+=====================================================================
